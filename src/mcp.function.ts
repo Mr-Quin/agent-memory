@@ -1,4 +1,4 @@
-import { type CallContext, callTool, PERSONA_DOCUMENT, TOOLS, ToolError } from "./tools.function";
+import { type CallContext, callTool, INSTRUCTIONS, PERSONA_DOCUMENT, TOOLS, ToolError } from "./tools.function";
 
 export const SERVER_INFO = { name: "agent-memory", version: "0.1.0" };
 const PERSONA_URI = "memory://persona";
@@ -37,6 +37,7 @@ export async function handleRpc(message: unknown, ctx: CallContext): Promise<Rpc
         protocolVersion: PROTOCOL_VERSIONS.includes(asked) ? asked : "2024-11-05",
         capabilities: { tools: {}, prompts: {}, resources: {} },
         serverInfo: SERVER_INFO,
+        instructions: INSTRUCTIONS,
       });
     }
     case "ping":
