@@ -32,6 +32,10 @@ The MCP schema lists each tool's arguments.
   supported.
 - `memory_stats`: counts, top tags and stored documents.
 
+The rules for using the memory (when to search, what to save, how to label it) are in
+`src/tools.function.ts`. The server sends them as its MCP `instructions`, and again in the
+descriptions of `memory_search` and `memory_store`, because some clients ignore instructions.
+
 Unsupported arguments (for example `time_expr` on search) are answered with an error naming them.
 
 The persona is also served as the MCP prompt `persona` and the resource `memory://persona`, but

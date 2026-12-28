@@ -17,6 +17,18 @@ describe("handleRpc", () => {
     expect(old.body).toMatchObject({ result: { protocolVersion: "2024-11-05" } });
   });
 
+  test("gives the memory rules as instructions and in the tools they are about", async () => {
+    const { result } = (await rpc("initialize")).body as { result: { instructions: string } };
+    const { tools } = ((await rpc("tools/list")).body as { result: { tools: { name: string; description: string }[] } }).result;
+    const rulesIn = (name: string) =>
+      (tools.find((t) => t.name === name)?.description ?? "").split("\n").filter((line) => line.startsWith("- ") && result.instructions.includes(line));
+    expect(rulesIn("memory_search")).toHaveLength(2);
+    expect(rulesIn("memory_store")).toHaveLength(6);
+    // Claude Code cuts instructions and tool descriptions at 2,048 characters.
+    for (const t of tools) expect(t.description.length).toBeLessThanOrEqual(2048);
+    expect(result.instructions.length).toBeLessThanOrEqual(2048);
+  });
+
   test("lists the tools", async () => {
     const reply = (await rpc("tools/list")).body as { result: { tools: { name: string }[] } };
     expect(reply.result.tools.map((t) => t.name)).toEqual([
